@@ -1,0 +1,174 @@
+{
+  "_readme": "Edit this file to change what the profile shows. After editing, run the 'profile' workflow (Actions tab) or `python scripts/update.py --offline` locally.",
+  "github_user": "SidhaarthShree07",
+  "kaggle_user": "sidhaarthshree",
+  "identity": {
+    "name": "SIDHAARTH SHREE",
+    "file_no": "07",
+    "role": "ML ENGINEER / RESEARCH",
+    "lines": [
+      "RESEARCH ASSOCIATE",
+      "IIT BOMBAY",
+      "DUAL-DEGREE STUDENT",
+      "MUMBAI, IN"
+    ],
+    "coords": [
+      "19.07 N",
+      "72.87 E"
+    ],
+    "loop": [
+      "OBSERVE",
+      "MODEL",
+      "DEPLOY",
+      "ITERATE"
+    ],
+    "motto": "TURNING COMPLEX DATA INTO DEPLOYABLE INTELLIGENCE",
+    "brief": [
+      "I build machine-learning systems that leave the notebook:",
+      "models, agents and on-device AI that hold up in the real world."
+    ]
+  },
+  "projects_from": "github_pinned",
+  "_projects_help": "github_pinned = cards follow whatever you pin on GitHub. manual = use the list below. In both modes, an entry below with the same repo name overrides title / tags / description.",
+  "projects": [
+    {
+      "repo": "IKSHA",
+      "title": "IKSHA",
+      "tags": [
+        "ON-DEVICE AI",
+        "ANDROID",
+        "ACCESSIBILITY"
+      ]
+    },
+    {
+      "repo": "NTCS",
+      "title": "NTCS",
+      "tags": [
+        "COMPUTER VISION",
+        "YOLOv8",
+        "GEMINI"
+      ],
+      "description": "Traffic monitoring and violation detection: YOLOv8 tracking, sensorless perspective calibration from video alone, Gemini plate OCR and Azure evidence storage."
+    },
+    {
+      "repo": "Group-1-DS-and-AI-Lab-Project",
+      "title": "ContextGuard",
+      "tags": [
+        "SMALL LM",
+        "DATA QUALITY"
+      ]
+    },
+    {
+      "repo": "Echolocate",
+      "title": "Echolocate",
+      "tags": [
+        "VOICE",
+        "LOCAL-FIRST",
+        "PRIVACY"
+      ]
+    }
+  ],
+  "toolkit": [
+    [
+      "LANGUAGES",
+      [
+        "Python",
+        "C++",
+        "C",
+        "Java",
+        "JavaScript",
+        "TypeScript",
+        "Kotlin",
+        "SQL"
+      ]
+    ],
+    [
+      "ML / DATA",
+      [
+        "PyTorch",
+        "TensorFlow",
+        "scikit-learn",
+        "CatBoost",
+        "YOLOv8",
+        "NumPy",
+        "Pandas",
+        "SciPy",
+        "CUDA"
+      ]
+    ],
+    [
+      "LLM / AGENTS",
+      [
+        "Gemini",
+        "Gemma",
+        "Local LLMs",
+        "Agent evaluation"
+      ]
+    ],
+    [
+      "BACKEND",
+      [
+        "FastAPI",
+        "Django / DRF",
+        "Flask",
+        "JWT",
+        "Nginx",
+        "Gunicorn"
+      ]
+    ],
+    [
+      "FRONTEND",
+      [
+        "React",
+        "Vue",
+        "Vite",
+        "Tailwind",
+        "Chart.js",
+        "Plotly"
+      ]
+    ],
+    [
+      "DATA STORES",
+      [
+        "PostgreSQL",
+        "MySQL",
+        "SQLite",
+        "Redis",
+        "Supabase",
+        "Firebase"
+      ]
+    ],
+    [
+      "CLOUD / OPS",
+      [
+        "Azure",
+        "Google Cloud",
+        "Vercel",
+        "Render",
+        "GitHub Actions"
+      ]
+    ]
+  ],
+  "channels": [
+    {
+      "label": "Portfolio",
+      "handle": "sidhaarthshree.dev",
+      "url": "https://sidhaarthshree.dev/"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/sidhaarth-s",
+      "url": "https://www.linkedin.com/in/sidhaarth-s-27737524b/"
+    },
+    {
+      "label": "Kaggle",
+      "handle": "sidhaarthshree",
+      "url": "https://www.kaggle.com/sidhaarthshree"
+    },
+    {
+      "label": "Email",
+      "handle": "portfolio.shree",
+      "url": "mailto:portfolio.shree@gmail.com"
+    }
+  ]
+}
