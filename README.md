@@ -42,10 +42,10 @@
 <p align="center">
   <a href="https://github.com/SidhaarthShree07/SarvajnaGPT"><img src="assets/projects/01.svg" width="49%" alt="SarvajnaGPT"/></a>
   <a href="https://github.com/SidhaarthShree07/NTCS"><img src="assets/projects/02.svg" width="49%" alt="NTCS"/></a>
-  <a href="https://github.com/SidhaarthShree07/TDS-P1"><img src="assets/projects/03.svg" width="49%" alt="TDS-P1"/></a>
-  <a href="https://github.com/SidhaarthShree07/Echolocate"><img src="assets/projects/04.svg" width="49%" alt="Echolocate"/></a>
-  <a href="https://github.com/just-ravina/soft-engg-project-sept-2025-se-SEP-15"><img src="assets/projects/05.svg" width="49%" alt="soft-engg-project-sept-2025-se-SEP-15"/></a>
-  <a href="https://github.com/driptobhattacharyya/Career-Atlas"><img src="assets/projects/06.svg" width="49%" alt="Career-Atlas"/></a>
+  <a href="https://github.com/SidhaarthShree07/Echolocate"><img src="assets/projects/03.svg" width="49%" alt="Echolocate"/></a>
+  <a href="https://github.com/driptobhattacharyya/Career-Atlas"><img src="assets/projects/04.svg" width="49%" alt="Career-Atlas"/></a>
+  <a href="https://github.com/SidhaarthShree07/Group-1-DS-and-AI-Lab-Project"><img src="assets/projects/05.svg" width="49%" alt="ContextGuard"/></a>
+  <a href="https://github.com/SidhaarthShree07/IKSHA"><img src="assets/projects/06.svg" width="49%" alt="IKSHA"/></a>
 </p>
 <!-- PROJECTS:END -->
 
