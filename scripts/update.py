@@ -814,59 +814,53 @@ def render_brief(cfg) -> str:
     return svg_doc(W, H, f"<defs>{''.join(defs)}</defs>" + "".join(b), "", " ".join(lines))
 
 
-def render_channel(i: int, ch: dict) -> str:
+def render_channel(i: int, ch: dict, n: int = 4) -> str:
     W, H = 300, 132
-    b = [text(24, 38, f"{i:02d}", "t11 dim"), text(56, 38, ch["label"].upper(), "t11 mid")]
-    b.append(text(W - 24, 40, "↗", "t18", "end", ' style="font-size:18px"'))
-    b.append(text(24, 96, ch["handle"], "t18", extra=' style="font-size:17px;letter-spacing:0"'))
+    r = 14
+    first, last = i == 1, i == n
+    rl, rr = (r if first else 0), (r if last else 0)
+    d = (f"M{rl} 0.5 H{W-rr} " + (f"A{rr} {rr} 0 0 1 {W-.5} {rr} " if rr else f"L{W} 0.5 ")
+         + f"V{H-rr} " + (f"A{rr} {rr} 0 0 1 {W-rr} {H-.5} " if rr else f"L{W} {H-.5} ")
+         + f"H{rl} " + (f"A{rl} {rl} 0 0 1 .5 {H-rl} " if rl else f"L0 {H-.5} ")
+         + f"V{rl} " + (f"A{rl} {rl} 0 0 1 {rl} .5 Z" if rl else "L0 .5 Z"))
+    b = [f'<path d="{d}" fill="{BG}" stroke="none"/>',
+         f'<path d="M{rl} .5 H{W-rr}" stroke="{EDGE}" fill="none"/>' if True else ""]
+    b.append(f'<path d="M{rl} {H-.5} H{W-rr}" stroke="{EDGE}" fill="none"/>')
+    if first:
+        b.append(f'<path d="M{r} .5 A{r} {r} 0 0 0 .5 {r} V{H-r} A{r} {r} 0 0 0 {r} {H-.5}" stroke="{EDGE}" fill="none"/>')
+    if last:
+        b.append(f'<path d="M{W-r} .5 A{r} {r} 0 0 1 {W-.5} {r} V{H-r} A{r} {r} 0 0 1 {W-r} {H-.5}" stroke="{EDGE}" fill="none"/>')
+    else:
+        b.append(f'<path d="M{W-.5} 22 V{H-22}" stroke="{FAINT}" stroke-dasharray="1 5" stroke-linecap="round" fill="none"/>')
+    b += [text(24, 38, f"{i:02d}", "t11 dim"), text(56, 38, ch["label"].upper(), "t11 mid"),
+          text(W - 24, 40, "↗", "t18", "end", ' style="font-size:18px"'),
+          text(24, 96, ch["handle"], "t18", extra=' style="font-size:17px;letter-spacing:0"')]
     xs = list(range(24, W - 22, 7))
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="112" r=".9"/>' for x in xs) + "</g>")
     b.append(f'<circle cy="112" r="2" fill="{FG}"><animate attributeName="cx" values="{xs[0]};{xs[-1]}" '
              f'dur="{4 + i*0.6:.1f}s" begin="{i*0.4:.1f}s" repeatCount="indefinite"/></circle>')
-    return svg_doc(W, H, "".join(b), "", f"{ch['label']}: {ch['handle']}")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="{esc(ch["label"])}: {esc(ch["handle"])}"><title>{esc(ch["label"])}: {esc(ch["handle"])}</title>'
+            f'<style>{BASE_CSS}</style>{"".join(b)}</svg>\n')
 
 
 def channels_block(cfg) -> str:
     chans = cfg.get("channels", [])
-    w = f"{100 / max(1, len(chans)) - 0.6:.1f}%"
-    out = ['<p align="center">']
-    for i, ch in enumerate(chans, 1):
-        out.append(f'  <a href="{ch["url"]}"><img src="assets/channels/{i:02d}.svg" width="{w}" '
-                   f'alt="{esc(ch["label"])}: {esc(ch["handle"])}"/></a>')
-    out.append("</p>")
-    return "\n".join(out)
+    w = f"{100 / max(1, len(chans)):.2f}%"
+    imgs = "".join(f'<a href="{ch["url"]}"><img src="assets/channels/{i:02d}.svg" width="{w}" '
+                   f'alt="{esc(ch["label"])}: {esc(ch["handle"])}"/></a>' for i, ch in enumerate(chans, 1))
+    return f'<p align="center">{imgs}</p>'
 
 
 def render_footer(cfg, gh) -> str:
     W, H = 1200, 96
     b = [f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="30" r="1"/>' for x in range(2, W - 2, 8)) + "</g>"]
     b.append(text(2, 66, "END OF FILE", "t11", extra=f' style="fill:#8f8e88"'))
-    b.append(text(W - 2, 66, f"SS/{cfg['identity'].get('file_no','07')} · {gh.get('updated','')}", "t11", "end",
-                  ' style="fill:#8f8e88"'))
     xs = [W / 2 - 60 + k * 12 for k in range(11)]
     b.append("".join(f'<circle class="wave" style="animation-delay:{k*0.12:.2f}s" cx="{f1(x)}" cy="62" r="{2.4 - abs(k-5)*0.3:.1f}" fill="#8f8e88"/>'
                      for k, x in enumerate(xs)))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
             f'aria-label="end of file"><title>end of file</title><style>{BASE_CSS}</style>{"".join(b)}</svg>\n')
-
-
-# ── which projects to show ─────────────────────────────────────────────────
-def resolve_projects(cfg, gh):
-    """'github_pinned' (default): whatever is pinned on the GitHub profile, in pin order.
-    'manual': the list in profile.json. Overrides (title/tags/description) apply in both modes."""
-    over = {o["repo"]: o for o in cfg.get("projects", [])}
-    mode = cfg.get("projects_from", "github_pinned")
-    items = []
-    if mode == "github_pinned" and gh.get("pinned"):
-        for pin in gh["pinned"]:
-            items.append({**pin, **over.get(pin["repo"], {})})
-    else:
-        for o in cfg.get("projects", []):
-            repo = gh.get("repos", {}).get(o["repo"], {})
-            items.append({"owner": cfg["github_user"], **repo, **o})
-    for it in items:
-        it.setdefault("url", f"https://github.com/{it.get('owner', cfg['github_user'])}/{it['repo']}")
-    return items[:6]
 
 
 # ── README projects block ──────────────────────────────────────────────────
@@ -885,14 +879,8 @@ def patch_readme(cfg, gh, kg) -> None:
     if not readme.exists():
         return
     s = readme.read_text(encoding="utf-8")
-    s = re.sub(r"(<!-- PROJECTS:START -->).*?(<!-- PROJECTS:END -->)",
-               lambda m: f"{m.group(1)}\n{projects_block(cfg, gh)}\n{m.group(2)}", s, flags=re.S)
     s = re.sub(r"(<!-- CHANNELS:START -->).*?(<!-- CHANNELS:END -->)",
                lambda m: f"{m.group(1)}\n{channels_block(cfg)}\n{m.group(2)}", s, flags=re.S)
-    pins = "\n".join(f'- [{p["title"]}]({p["url"]}) · {p.get("votes", 0)} upvotes'
-                     + (f' · {p["medal"]} medal' if p.get("medal") else "") for p in kg.get("pins", []))
-    s = re.sub(r"(<!-- KAGGLE:START -->).*?(<!-- KAGGLE:END -->)",
-               lambda m: f"{m.group(1)}\n{pins}\n{m.group(2)}", s, flags=re.S)
     readme.write_text(s, encoding="utf-8")
 
 
@@ -916,13 +904,11 @@ def main() -> None:
         "footer.svg": render_footer(cfg, gh),
     }
     for n, (label, note) in enumerate([("FIELD RECORD", "GITHUB"), ("KAGGLE", "DATA SCIENCE"),
-                                       ("OPERATIONS", "SELECTED WORK"), ("TOOLKIT", "STACK"),
+                                       ("TOOLKIT", "STACK"),
                                        ("CHANNELS", "CONTACT")], 1):
         files[f"section-{n:02d}.svg"] = render_section(n, label, note)
-    for i, p in enumerate(resolve_projects(cfg, gh), 1):
-        files[f"projects/{i:02d}.svg"] = render_project(i, p, cfg["github_user"])
     for i, ch in enumerate(cfg.get("channels", []), 1):
-        files[f"channels/{i:02d}.svg"] = render_channel(i, ch)
+        files[f"channels/{i:02d}.svg"] = render_channel(i, ch, len(cfg["channels"]))
     for name, svg in files.items():
         (ASSETS / name).write_text(svg, encoding="utf-8")
     patch_readme(cfg, gh, kg)

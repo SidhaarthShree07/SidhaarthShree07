@@ -22,36 +22,9 @@
   <a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/kaggle.svg" width="100%" alt="Kaggle: Notebooks Expert, rank and medals"/></a>
 </p>
 
-<details>
-<summary><sub>PINNED NOTEBOOKS</sub></summary>
 <br/>
 
-<!-- KAGGLE:START -->
-- [Getting Started](https://www.kaggle.com/code/sidhaarthshree/getting-started) · 25 upvotes · bronze medal
-- [Autonomous Agent Prediction: A-to-Z Guide](https://www.kaggle.com/code/sidhaarthshree/autonomous-agent-prediction-a-to-z-guide) · 20 upvotes · bronze medal
-- [The Complete Getting-Started Guide](https://www.kaggle.com/code/sidhaarthshree/the-complete-getting-started-guide) · 17 upvotes
-<!-- KAGGLE:END -->
-
-</details>
-
-<br/>
-
-<img src="assets/section-03.svg" width="100%" alt="03 Operations"/>
-
-<!-- PROJECTS:START -->
-<p align="center">
-  <a href="https://github.com/SidhaarthShree07/SarvajnaGPT"><img src="assets/projects/01.svg" width="49%" alt="SarvajnaGPT"/></a>
-  <a href="https://github.com/SidhaarthShree07/NTCS"><img src="assets/projects/02.svg" width="49%" alt="NTCS"/></a>
-  <a href="https://github.com/SidhaarthShree07/Echolocate"><img src="assets/projects/03.svg" width="49%" alt="Echolocate"/></a>
-  <a href="https://github.com/driptobhattacharyya/Career-Atlas"><img src="assets/projects/04.svg" width="49%" alt="Career-Atlas"/></a>
-  <a href="https://github.com/SidhaarthShree07/Group-1-DS-and-AI-Lab-Project"><img src="assets/projects/05.svg" width="49%" alt="ContextGuard"/></a>
-  <a href="https://github.com/SidhaarthShree07/IKSHA"><img src="assets/projects/06.svg" width="49%" alt="IKSHA"/></a>
-</p>
-<!-- PROJECTS:END -->
-
-<br/>
-
-<img src="assets/section-04.svg" width="100%" alt="04 Toolkit"/>
+<img src="assets/section-03.svg" width="100%" alt="03 Toolkit"/>
 
 <p align="center">
   <img src="assets/toolkit.svg" width="100%" alt="Toolkit: Python, PyTorch, TensorFlow, scikit-learn, FastAPI, Django, React, Vue, PostgreSQL, Azure, GCP"/>
@@ -59,15 +32,10 @@
 
 <br/>
 
-<img src="assets/section-05.svg" width="100%" alt="05 Channels"/>
+<img src="assets/section-04.svg" width="100%" alt="04 Channels"/>
 
 <!-- CHANNELS:START -->
-<p align="center">
-  <a href="https://sidhaarthshree.dev/"><img src="assets/channels/01.svg" width="24.4%" alt="Portfolio: sidhaarthshree.dev"/></a>
-  <a href="https://www.linkedin.com/in/sidhaarth-s-27737524b/"><img src="assets/channels/02.svg" width="24.4%" alt="LinkedIn: in/sidhaarth-s"/></a>
-  <a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/channels/03.svg" width="24.4%" alt="Kaggle: sidhaarthshree"/></a>
-  <a href="mailto:portfolio.shree@gmail.com"><img src="assets/channels/04.svg" width="24.4%" alt="Email: portfolio.shree"/></a>
-</p>
+<p align="center"><a href="https://sidhaarthshree.dev/"><img src="assets/channels/01.svg" width="25.00%" alt="Portfolio: sidhaarthshree.dev"/></a><a href="https://www.linkedin.com/in/sidhaarth-s-27737524b/"><img src="assets/channels/02.svg" width="25.00%" alt="LinkedIn: in/sidhaarth-s"/></a><a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/channels/03.svg" width="25.00%" alt="Kaggle: sidhaarthshree"/></a><a href="mailto:portfolio.shree@gmail.com"><img src="assets/channels/04.svg" width="25.00%" alt="Email: portfolio.shree"/></a></p>
 <!-- CHANNELS:END -->
 
 <br/>
