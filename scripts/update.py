@@ -429,7 +429,7 @@ def kaggle_rank(k):
 
 # ── renderers ──────────────────────────────────────────────────────────────
 def render_header(cfg, gh, kg) -> str:
-    W, H = 1200, 676
+    W, H = 1200, 700
     idt = cfg["identity"]
     year = (gh.get("updated") or dt.date.today().isoformat())[:4]
     b = []
@@ -588,25 +588,22 @@ def render_header(cfg, gh, kg) -> str:
 
 
 def render_section(no: int, label: str, note: str = "") -> str:
-    W, H = 1200, 64
+    W, H = 1200, 76
     d, w, h = dot_text(f"{no:02d}", cap=22, pitch=3.3)
-    b = [dots_svg(d, 2, (H - h) / 2 + 1, "#8f8e88")]
-    tx = 2 + w + 18
+    b = [dots_svg(d, 60, (H - h) / 2 + 1, "#8f8e88")]
+    tx = 60 + w + 18
     b.append(text(tx, H / 2 + 5, label, "t15", extra=' style="letter-spacing:4px"'))
     lx0 = tx + len(label) * 13.2 + 26
-    lx1 = W - 4 - (len(note) * 8.4 + 18 if note else 0)
+    lx1 = W - 60 - (len(note) * 8.4 + 18 if note else 0)
     if note:
-        b.append(text(W - 2, H / 2 + 4, note, "t11 dim", "end"))
+        b.append(text(W - 60, H / 2 + 4, note, "t11 dim", "end"))
     xs = list(range(int(lx0), int(lx1), 9))
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="{H/2}" r="1.2"/>' for x in xs) + "</g>")
     if xs:
         b.append(f'<circle cy="{H/2}" r="2.4" fill="{FG}"><animate attributeName="cx" values="{xs[0]};{xs[-1]}" '
                  f'dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" '
                  f'keyTimes="0;.1;.9;1" dur="9s" repeatCount="indefinite"/></circle>')
-    # sections are transparent strips (no card) so they sit lightly on the page
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-            f'role="img" aria-label="{esc(label)}"><title>{esc(label)}</title><style>{BASE_CSS}'
-            f'text{{fill:#8f8e88}}</style>{"".join(b)}</svg>\n')
+    return blk_doc(W, H, "".join(b), label, css="text{fill:#8f8e88}", hair_top=True)
 
 
 def render_github(cfg, gh) -> str:
@@ -694,32 +691,50 @@ def render_github(cfg, gh) -> str:
     return seg_doc(W, H, "".join(b), "GitHub activity", top=False, bottom=False)
 
 
+def blk_doc(w, h, body, title, css="", tl=0, tr=0, bl=0, br=0, left=True, right=True,
+            hair_top=False, hair_bottom=False) -> str:
+    """One slice of the big black block. Only the outer edge is stroked; hairlines divide sections."""
+    fill = (f"M{tl} 0 H{w-tr} " + (f"A{tr} {tr} 0 0 1 {w} {tr} " if tr else "") + f"V{h-br} "
+            + (f"A{br} {br} 0 0 1 {w-br} {h} " if br else "") + f"H{bl} "
+            + (f"A{bl} {bl} 0 0 1 0 {h-bl} " if bl else "") + f"V{tl} "
+            + (f"A{tl} {tl} 0 0 1 {tl} 0 " if tl else "") + "Z")
+    e = []
+    if left:
+        e.append(f"M.5 {tl} V{h-bl}")
+    if right:
+        e.append(f"M{w-.5} {tr} V{h-br}")
+    if tl:
+        e.append(f"M.5 {tl} A{tl-.5} {tl-.5} 0 0 1 {tl} .5")
+    if tr:
+        e.append(f"M{w-tr} .5 A{tr-.5} {tr-.5} 0 0 1 {w-.5} {tr}")
+    if bl:
+        e.append(f"M.5 {h-bl} A{bl-.5} {bl-.5} 0 0 0 {bl} {h-.5}")
+    if br:
+        e.append(f"M{w-br} {h-.5} A{br-.5} {br-.5} 0 0 0 {w-.5} {h-br}")
+    if tl or tr:
+        e.append(f"M{tl} .5 H{w-tr}")
+    if bl or br:
+        e.append(f"M{bl} {h-.5} H{w-br}")
+    if hair_top:
+        e.append(f"M0 .5 H{w}")
+    if hair_bottom:
+        e.append(f"M0 {h-.5} H{w}")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>'
+            f'<style>{BASE_CSS}{css}</style><path d="{fill}" fill="{BG}"/>'
+            f'<path d="{" ".join(e)}" stroke="{EDGE}" stroke-width="1" fill="none"/>{body}</svg>\n')
+
+
 def seg_doc(w, h, body, title, top=True, bottom=True, css="") -> str:
-    """Card whose top/bottom corners can be square so stacked images read as one block."""
     r = 14
-    rt, rb = (r if top else 0), (r if bottom else 0)
-    d = (f"M{rt} 0 H{w-rt} " + (f"A{rt} {rt} 0 0 1 {w} {rt} " if rt else "") + f"V{h-rb} "
-         + (f"A{rb} {rb} 0 0 1 {w-rb} {h} " if rb else "") + f"H{rb} "
-         + (f"A{rb} {rb} 0 0 1 0 {h-rb} " if rb else "") + f"V{rt} "
-         + (f"A{rt} {rt} 0 0 1 {rt} 0 " if rt else "") + "Z")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{esc(title)}"><title>{esc(title)}</title><style>{BASE_CSS}{css}</style>'
-            f'<path d="{d}" fill="{BG}" stroke="{EDGE}" stroke-width="1"/>{body}</svg>\n')
+    return blk_doc(w, h, body, title, css, tl=r if top else 0, tr=r if top else 0,
+                   bl=r if bottom else 0, br=r if bottom else 0)
 
 
 def tile_doc(w, h, body, title, round_left, round_right) -> str:
     r = 14
-    rl, rr = (r if round_left else 0), (r if round_right else 0)
-    d = (f"M0 0 H{w} V{h-rr} " + (f"A{rr} {rr} 0 0 1 {w-rr} {h} " if rr else f"L{w} {h} ")
-         + f"H{rl} " + (f"A{rl} {rl} 0 0 1 0 {h-rl} " if rl else f"L0 {h} ") + "Z")
-    edge = (f'<path d="M0 .5 H{w}" stroke="{EDGE}" fill="none"/>'
-            + (f'<path d="M.5 0 V{h-rl} A{rl} {rl} 0 0 0 {rl} {h-.5}" stroke="{EDGE}" fill="none"/>' if rl else
-               f'<path d="M.5 0 V{h}" stroke="{EDGE}" fill="none"/>' if round_left else "")
-            + (f'<path d="M{w-.5} 0 V{h-rr} A{rr} {rr} 0 0 1 {w-rr} {h-.5}" stroke="{EDGE}" fill="none"/>' if rr else "")
-            + f'<path d="M{rl} {h-.5} H{w-rr}" stroke="{EDGE}" fill="none"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{esc(title)}"><title>{esc(title)}</title><style>{BASE_CSS}</style>'
-            f'<path d="{d}" fill="{BG}"/>{edge}{body}</svg>\n')
+    return blk_doc(w, h, body, title, bl=r if round_left else 0, br=r if round_right else 0,
+                   left=round_left, right=round_right, hair_bottom=True)
 
 
 def render_pin(i: int, n: int, p: dict) -> str:
@@ -987,6 +1002,11 @@ def patch_readme(cfg, gh, kg) -> None:
                lambda m: f"{m.group(1)}\n{channels_block(cfg)}\n{m.group(2)}", s, flags=re.S)
     s = re.sub(r"(<!-- PINS:START -->).*?(<!-- PINS:END -->)",
                lambda m: f"{m.group(1)}\n{pins_block(kg)}\n{m.group(2)}", s, flags=re.S)
+    def bust(m):
+        f = ROOT / "assets" / m.group(1)
+        v = hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
+        return f"assets/{m.group(1)}?v={v}"
+    s = re.sub(r"assets/([\w/\-]+\.svg)(?:\?v=\w+)?", bust, s)
     readme.write_text(s, encoding="utf-8")
 
 
@@ -1007,6 +1027,9 @@ def main() -> None:
         "kaggle.svg": render_kaggle(cfg, kg),
         "toolkit.svg": render_toolkit(cfg),
     }
+    for n, (label, note) in enumerate([("FIELD RECORD", "GITHUB"), ("KAGGLE", "DATA SCIENCE"),
+                                       ("TOOLKIT", "STACK"), ("CHANNELS", "CONTACT")], 1):
+        files[f"section-{n:02d}.svg"] = render_section(n, label, note)
     pins = kg.get("pins", [])[:3]
     for i, p in enumerate(pins, 1):
         files[f"pins/{i:02d}.svg"] = render_pin(i, len(pins), p)
