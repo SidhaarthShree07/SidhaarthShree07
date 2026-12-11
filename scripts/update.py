@@ -429,7 +429,7 @@ def kaggle_rank(k):
 
 # ── renderers ──────────────────────────────────────────────────────────────
 def render_header(cfg, gh, kg) -> str:
-    W, H = 1200, 632
+    W, H = 1200, 676
     idt = cfg["identity"]
     year = (gh.get("updated") or dt.date.today().isoformat())[:4]
     b = []
@@ -584,7 +584,7 @@ def render_header(cfg, gh, kg) -> str:
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="{by}" r="1"/>' for x in range(60, W - 58, 8)) + "</g>")
     bd, bb = brief_parts(cfg, by + 36)
     b.append(f"<defs>{bd}</defs>" + bb)
-    return svg_doc(W, H, "".join(b), css_loop, f"{idt['name']} — file {idt.get('file_no','07')}")
+    return seg_doc(W, H, "".join(b), f"{idt['name']} — file {idt.get('file_no','07')}", top=True, bottom=False, css=css_loop)  #'name']} — file {idt.get('file_no','07')}")
 
 
 def render_section(no: int, label: str, note: str = "") -> str:
@@ -691,7 +691,7 @@ def render_github(cfg, gh) -> str:
     basis = "BY CODE VOLUME" if gh.get("language_basis") == "bytes" else "BY REPOSITORY"
     b.append(text(W - 60, ly + 4, f"PUBLIC ACTIVITY · LANGUAGES {basis}", "t11 dim", "end",
                   ' style="font-size:10px"'))
-    return svg_doc(W, H, "".join(b), "", "GitHub activity")
+    return seg_doc(W, H, "".join(b), "GitHub activity", top=False, bottom=False)
 
 
 def seg_doc(w, h, body, title, top=True, bottom=True, css="") -> str:
@@ -702,9 +702,24 @@ def seg_doc(w, h, body, title, top=True, bottom=True, css="") -> str:
          + (f"A{rb} {rb} 0 0 1 {w-rb} {h} " if rb else "") + f"H{rb} "
          + (f"A{rb} {rb} 0 0 1 0 {h-rb} " if rb else "") + f"V{rt} "
          + (f"A{rt} {rt} 0 0 1 {rt} 0 " if rt else "") + "Z")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
             f'aria-label="{esc(title)}"><title>{esc(title)}</title><style>{BASE_CSS}{css}</style>'
             f'<path d="{d}" fill="{BG}" stroke="{EDGE}" stroke-width="1"/>{body}</svg>\n')
+
+
+def tile_doc(w, h, body, title, round_left, round_right) -> str:
+    r = 14
+    rl, rr = (r if round_left else 0), (r if round_right else 0)
+    d = (f"M0 0 H{w} V{h-rr} " + (f"A{rr} {rr} 0 0 1 {w-rr} {h} " if rr else f"L{w} {h} ")
+         + f"H{rl} " + (f"A{rl} {rl} 0 0 1 0 {h-rl} " if rl else f"L0 {h} ") + "Z")
+    edge = (f'<path d="M0 .5 H{w}" stroke="{EDGE}" fill="none"/>'
+            + (f'<path d="M.5 0 V{h-rl} A{rl} {rl} 0 0 0 {rl} {h-.5}" stroke="{EDGE}" fill="none"/>' if rl else
+               f'<path d="M.5 0 V{h}" stroke="{EDGE}" fill="none"/>' if round_left else "")
+            + (f'<path d="M{w-.5} 0 V{h-rr} A{rr} {rr} 0 0 1 {w-rr} {h-.5}" stroke="{EDGE}" fill="none"/>' if rr else "")
+            + f'<path d="M{rl} {h-.5} H{w-rr}" stroke="{EDGE}" fill="none"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{esc(title)}"><title>{esc(title)}</title><style>{BASE_CSS}</style>'
+            f'<path d="{d}" fill="{BG}"/>{edge}{body}</svg>\n')
 
 
 def render_pin(i: int, n: int, p: dict) -> str:
@@ -715,7 +730,7 @@ def render_pin(i: int, n: int, p: dict) -> str:
         b.append(f'<circle cx="{W-176}" cy="28" r="5" fill="{col}"/>')
     b.append(text(W - 60, 33, f"{p.get('votes',0)} UPVOTES", "t11 mid", "end"))
     b.append(text(W - 28, 33, "↗", "t13 dim", "end"))
-    return seg_doc(W, H, "".join(b), p["title"], top=False, bottom=(i == n))
+    return seg_doc(W, H, "".join(b), p["title"], top=False, bottom=False)
 
 
 def render_kaggle(cfg, kg) -> str:
@@ -791,7 +806,7 @@ def render_kaggle(cfg, kg) -> str:
     py = 424
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="{py-26}" r="1"/>' for x in range(60, W - 58, 8)) + "</g>")
     b.append(text(60, py, "PINNED WORK", "t11 dim", extra=' style="font-size:10px"'))
-    return seg_doc(W, H, "".join(b), "Kaggle profile", bottom=False)
+    return seg_doc(W, H, "".join(b), "Kaggle profile", top=False, bottom=False)
 
 
 def fingerprint(seed: str, cx, cy, size=124, pitch=9.5):
@@ -879,7 +894,7 @@ def render_toolkit(cfg) -> str:
         if i < len(rows) - 1:
             b.append(f'<g fill="{GHOST}">' + "".join(
                 f'<circle cx="{x}" cy="{y-21}" r="1"/>' for x in range(60, W - 58, 8)) + "</g>")
-    return svg_doc(W, H, "".join(b), "", "Toolkit")
+    return seg_doc(W, H, "".join(b), "Toolkit", top=False, bottom=False)
 
 
 def brief_parts(cfg, y0: int):
@@ -913,21 +928,9 @@ def brief_parts(cfg, y0: int):
 
 def render_channel(i: int, ch: dict, n: int = 4) -> str:
     W, H = 300, 132
-    r = 14
     first, last = i == 1, i == n
-    rl, rr = (r if first else 0), (r if last else 0)
-    d = (f"M{rl} 0.5 H{W-rr} " + (f"A{rr} {rr} 0 0 1 {W-.5} {rr} " if rr else f"L{W} 0.5 ")
-         + f"V{H-rr} " + (f"A{rr} {rr} 0 0 1 {W-rr} {H-.5} " if rr else f"L{W} {H-.5} ")
-         + f"H{rl} " + (f"A{rl} {rl} 0 0 1 .5 {H-rl} " if rl else f"L0 {H-.5} ")
-         + f"V{rl} " + (f"A{rl} {rl} 0 0 1 {rl} .5 Z" if rl else "L0 .5 Z"))
-    b = [f'<path d="{d}" fill="{BG}" stroke="none"/>',
-         f'<path d="M{rl} .5 H{W-rr}" stroke="{EDGE}" fill="none"/>' if True else ""]
-    b.append(f'<path d="M{rl} {H-.5} H{W-rr}" stroke="{EDGE}" fill="none"/>')
-    if first:
-        b.append(f'<path d="M{r} .5 A{r} {r} 0 0 0 .5 {r} V{H-r} A{r} {r} 0 0 0 {r} {H-.5}" stroke="{EDGE}" fill="none"/>')
-    if last:
-        b.append(f'<path d="M{W-r} .5 A{r} {r} 0 0 1 {W-.5} {r} V{H-r} A{r} {r} 0 0 1 {W-r} {H-.5}" stroke="{EDGE}" fill="none"/>')
-    else:
+    b = []
+    if not last:
         b.append(f'<path d="M{W-.5} 22 V{H-22}" stroke="{FAINT}" stroke-dasharray="1 5" stroke-linecap="round" fill="none"/>')
     b += [text(24, 38, f"{i:02d}", "t11 dim"), text(56, 38, ch["label"].upper(), "t11 mid"),
           text(W - 24, 40, "↗", "t18", "end", ' style="font-size:18px"'),
@@ -936,9 +939,7 @@ def render_channel(i: int, ch: dict, n: int = 4) -> str:
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="112" r=".9"/>' for x in xs) + "</g>")
     b.append(f'<circle cy="112" r="2" fill="{FG}"><animate attributeName="cx" values="{xs[0]};{xs[-1]}" '
              f'dur="{4 + i*0.6:.1f}s" begin="{i*0.4:.1f}s" repeatCount="indefinite"/></circle>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-            f'aria-label="{esc(ch["label"])}: {esc(ch["handle"])}"><title>{esc(ch["label"])}: {esc(ch["handle"])}</title>'
-            f'<style>{BASE_CSS}</style>{"".join(b)}</svg>\n')
+    return tile_doc(W, H, "".join(b), f"{ch['label']}: {ch['handle']}", first, last)
 
 
 def channels_block(cfg) -> str:
@@ -946,7 +947,7 @@ def channels_block(cfg) -> str:
     w = f"{100 / max(1, len(chans)):.2f}%"
     imgs = "".join(f'<a href="{ch["url"]}"><img src="assets/channels/{i:02d}.svg" width="{w}" '
                    f'alt="{esc(ch["label"])}: {esc(ch["handle"])}"/></a>' for i, ch in enumerate(chans, 1))
-    return f'<p align="center">{imgs}</p>'
+    return imgs
 
 
 def render_footer(cfg, gh) -> str:
@@ -1005,12 +1006,7 @@ def main() -> None:
         "github.svg": render_github(cfg, gh),
         "kaggle.svg": render_kaggle(cfg, kg),
         "toolkit.svg": render_toolkit(cfg),
-        "footer.svg": render_footer(cfg, gh),
     }
-    for n, (label, note) in enumerate([("FIELD RECORD", "GITHUB"), ("KAGGLE", "DATA SCIENCE"),
-                                       ("TOOLKIT", "STACK"),
-                                       ("CHANNELS", "CONTACT")], 1):
-        files[f"section-{n:02d}.svg"] = render_section(n, label, note)
     pins = kg.get("pins", [])[:3]
     for i, p in enumerate(pins, 1):
         files[f"pins/{i:02d}.svg"] = render_pin(i, len(pins), p)
