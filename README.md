@@ -1,9 +1,9 @@
 <p align="center">
-<img src="assets/header.svg?v=aac74033" width="100%" alt="Sidhaarth Shree, ML engineer and researcher at IIT Bombay"/><br/>
+<img src="assets/header.svg?v=82f42b5f" width="100%" alt="Sidhaarth Shree, ML engineer and researcher at IIT Bombay"/><br/>
 <img src="assets/section-01.svg?v=e5597f53" width="100%" alt="01 Field record"/><br/>
-<img src="assets/github.svg?v=b2dcbc2b" width="100%" alt="GitHub activity: contributions, streaks, languages"/><br/>
+<img src="assets/github.svg?v=dbd3f439" width="100%" alt="GitHub activity: contributions, streaks, languages"/><br/>
 <img src="assets/section-02.svg?v=83ccd094" width="100%" alt="02 Kaggle"/><br/>
-<a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/kaggle.svg?v=d79c5646" width="100%" alt="Kaggle: Notebooks Expert, rank and medals"/></a><br/>
+<a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/kaggle.svg?v=d04a1603" width="100%" alt="Kaggle: Notebooks Expert, rank and medals"/></a><br/>
 <!-- PINS:START -->
 <a href="https://www.kaggle.com/code/sidhaarthshree/autonomous-agent-prediction-a-to-z-guide"><img src="assets/pins/01.svg?v=255debc4" width="100%" alt="Autonomous Agent Prediction: A-to-Z Guide"/></a><br/><a href="https://www.kaggle.com/code/sidhaarthshree/the-complete-getting-started-guide"><img src="assets/pins/02.svg?v=6d33a11d" width="100%" alt="The Complete Getting-Started Guide"/></a><br/><a href="https://www.kaggle.com/code/sidhaarthshree/getting-started"><img src="assets/pins/03.svg?v=1e312501" width="100%" alt="Getting Started"/></a>
 <!-- PINS:END --><br/>
