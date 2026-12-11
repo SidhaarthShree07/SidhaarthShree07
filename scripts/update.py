@@ -245,6 +245,80 @@ def fetch_github(cfg) -> None:
 
 
 # ── Kaggle (public profile endpoints used by kaggle.com itself) ────────────
+def parse_kaggle_text(text: str) -> dict:
+    """Pull the headline numbers out of the visible text of a kaggle.com/<user> page."""
+    out: dict = {}
+    m = re.search(r"(Notebooks|Competitions|Datasets|Discussion)\s+(Novice|Contributor|Expert|Master|Grandmaster)", text)
+    if m:
+        out["category"], out["tier"] = m.group(1).upper(), m.group(2).upper()
+    m = re.search(r"([\d,]+)\s+of\s+([\d,]+)", text)
+    if m:
+        out["rankCurrent"], out["rankOutOf"] = int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
+    m = re.search(r"([\d,]+)\s+highest ever", text)
+    if m:
+        out["rankHighest"] = int(m.group(1).replace(",", ""))
+    for key, label in (("followers", "Followers"), ("totalKernels", "Code"), ("totalDatasets", "Datasets")):
+        m = re.search(label + r"\s*\((\d+)\)", text)
+        if m:
+            out[key] = int(m.group(1))
+    return out
+
+
+def fetch_kaggle_page(cfg, old: dict) -> bool:
+    """Fallback: open the public profile in a headless browser and read what a visitor sees."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("· playwright not installed; keeping cached kaggle data")
+        return False
+    user = cfg["kaggle_user"]
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            pg = br.new_page()
+            pg.goto(f"https://www.kaggle.com/{user}", wait_until="networkidle", timeout=60000)
+            pg.wait_for_selector("text=Pinned Work", timeout=30000)
+            text = pg.inner_text("body")
+            pins = pg.eval_on_selector_all(
+                f'a[href^="/code/{user}/"]',
+                "els => els.map(a => ({href: a.getAttribute('href'), text: a.innerText}))")
+            br.close()
+    except Exception as e:  # noqa: BLE001
+        print(f"! kaggle page read failed ({e}); keeping cached data")
+        return False
+    got = parse_kaggle_text(text)
+    if not got.get("rankCurrent"):
+        print("! kaggle page not recognised; keeping cached data")
+        return False
+    medals = {p["url"]: p.get("medal") for p in old.get("pins", [])}
+    new = dict(old)
+    new.update({"source": "kaggle.com profile page", "updated": dt.date.today().isoformat()})
+    for k in ("followers", "totalKernels", "totalDatasets"):
+        if k in got:
+            new[k] = got[k]
+    h = dict(old.get("headline", {}))
+    for k in ("category", "tier", "rankCurrent", "rankHighest", "rankOutOf"):
+        if k in got:
+            h[k] = got[k]
+    new["headline"] = h
+    hist = {d: r for d, r in old.get("rankHistory", [])}
+    hist[new["updated"]] = got["rankCurrent"]
+    new["rankHistory"] = sorted(hist.items())[-90:]
+    found = []
+    for a in pins:
+        m = re.search(r"(\d+)\s+upvotes?", a["text"])
+        title = a["text"].strip().split("\n")[0].strip()
+        url = "https://www.kaggle.com" + a["href"]
+        if title and url not in [f["url"] for f in found]:
+            found.append({"title": title, "url": url, "votes": int(m.group(1)) if m else 0,
+                          "medal": medals.get(url)})
+    if found:
+        new["pins"] = found[:3]
+    save("kaggle.json", new)
+    print("· kaggle: updated from profile page")
+    return True
+
+
 def fetch_kaggle(cfg) -> None:
     user = cfg["kaggle_user"]
     old = load("kaggle.json", {}) or {}
@@ -258,7 +332,8 @@ def fetch_kaggle(cfg) -> None:
                          {"relativeUrl": f"/{user}"}, hdr, op)
         p = page["userProfile"]
     except Exception as e:  # noqa: BLE001
-        print(f"! kaggle fetch failed ({e}); keeping cached data")
+        print(f"! kaggle api failed ({e}); reading the public profile page instead")
+        fetch_kaggle_page(cfg, old)
         return
     sums = {a["summaryType"].replace("USER_ACHIEVEMENT_TYPE_", ""): a for a in p.get("achievementSummaries", [])}
     order = {"GRANDMASTER": 5, "MASTER": 4, "EXPERT": 3, "CONTRIBUTOR": 2, "NOVICE": 1}
@@ -354,7 +429,7 @@ def kaggle_rank(k):
 
 # ── renderers ──────────────────────────────────────────────────────────────
 def render_header(cfg, gh, kg) -> str:
-    W, H = 1200, 620
+    W, H = 1200, 632
     idt = cfg["identity"]
     year = (gh.get("updated") or dt.date.today().isoformat())[:4]
     b = []
@@ -398,7 +473,7 @@ def render_header(cfg, gh, kg) -> str:
 
     # coordinates
     for i, c in enumerate(idt.get("coords", [])):
-        b.append(text(60, 318 + i * 40, c, "t18", extra=' style="font-size:30px;letter-spacing:1px;font-weight:300"'))
+        b.append(text(60, 262 + i * 38, c, "t18", extra=' style="font-size:30px;letter-spacing:1px;font-weight:300"'))
 
     # loop list with cycling highlight
     loop = idt.get("loop", [])
@@ -406,7 +481,7 @@ def render_header(cfg, gh, kg) -> str:
     css_loop = "".join(
         f".lp{i}{{animation:lp {2*n}s steps(1) infinite;animation-delay:{i*2}s}}" for i in range(n))
     for i, w in enumerate(loop):
-        y = 420 + i * 19
+        y = 342 + i * 18
         b.append(f'<circle class="lp{i}" cx="64" cy="{y-4}" r="2.2" fill="{FG}"/>')
         b.append(f'<text x="76" y="{y}" class="t11 lpt{i}">{esc(w)}</text>')
     css_loop += "".join(
@@ -416,7 +491,7 @@ def render_header(cfg, gh, kg) -> str:
                  f"@keyframes lpt{{0%{{fill:{FG}}}{p:.2f}%,100%{{fill:{DIM}}}}}")
 
     # halftone sphere
-    cx, cy, R, pitch = 810, 318, 186, 7.6
+    cx, cy, R, pitch = 780, 262, 172, 7.6
     L = (-0.55, -0.62, 0.56)
     ln = math.sqrt(sum(v * v for v in L))
     L = tuple(v / ln for v in L)
@@ -449,7 +524,7 @@ def render_header(cfg, gh, kg) -> str:
             i += pitch
         j += pitch
     # orbit (back half behind the sphere, front half over it)
-    ox_, oy_, orx, ory, rot = cx, cy + 10, 268, 62, -16
+    ox_, oy_, orx, ory, rot = cx, cy + 10, 236, 56, -16
     def orbit_pts(a0, a1, step):
         out = []
         a = a0
@@ -475,7 +550,7 @@ def render_header(cfg, gh, kg) -> str:
              f'<animate attributeName="opacity" dur="14s" repeatCount="indefinite" '
              f'values="0;1;1;0;0" keyTimes="0;0.04;0.46;0.5;1"/></circle></g>')
     # reticle that settles on a few points of the sphere
-    pts = [(cx - 70, cy - 64), (cx + 52, cy - 10), (cx - 18, cy + 74), (cx - 70, cy - 64)]
+    pts = [(cx - 64, cy - 60), (cx + 48, cy - 10), (cx - 16, cy + 68), (cx - 64, cy - 60)]
     vals = ";".join(f"{f1(x)} {f1(y)}" for x, y in pts)
     s = 20
     corners = (f"M{-s} {-s+8}V{-s}H{-s+8} M{s-8} {-s}H{s}V{-s+8} "
@@ -488,21 +563,27 @@ def render_header(cfg, gh, kg) -> str:
              f'<text x="{s+8}" y="{-s+8}" class="t11 blink" style="font-size:10px">LOCK</text></g>')
 
     # side figure label
-    b.append(text(rx, 300, "FIG. 07", "t11 dim", "end", ' style="font-size:10px"'))
-    b.append(text(rx, 314, "SUBJECT / DATA", "t11 dim", "end", ' style="font-size:10px"'))
+    b.append(text(rx, 252, "FIG. 07", "t11 dim", "end", ' style="font-size:10px"'))
+    b.append(text(rx, 266, "SUBJECT / DATA", "t11 dim", "end", ' style="font-size:10px"'))
     # year stacked
-    b.append(text(rx, 430, year[:2], "t18", "end", ' style="font-size:30px;font-weight:300"'))
-    b.append(text(rx, 468, year[2:], "t18", "end", ' style="font-size:30px;font-weight:300"'))
+    b.append(text(rx, 338, year[:2], "t18", "end", ' style="font-size:30px;font-weight:300"'))
+    b.append(text(rx, 376, year[2:], "t18", "end", ' style="font-size:30px;font-weight:300"'))
 
     # name in dot type
     nd, nw, nh = dot_text(idt["name"], cap=42, pitch=4.5)
-    b.append(dots_svg(nd, 58, H - 60 - nh + 6, FG, col_groups=30, step=0.03, delay0=1.0))
+    NY = 424
+    b.append(dots_svg(nd, 58, NY, FG, col_groups=30, step=0.03, delay0=1.0))
     # motto, bottom right
     words = textwrap.wrap(idt.get("motto", ""), 28)
     lines = [idt.get("role", "")] + words
     for i, line in enumerate(lines):
-        b.append(text(rx, H - 60 - (len(lines) - 1 - i) * 17, line, "t11 mid" if i else "t11", "end"))
+        b.append(text(rx, NY + nh - (len(lines) - 1 - i) * 17, line, "t11 mid" if i else "t11", "end"))
 
+    # brief, folded into the same card
+    by = NY + nh + 44
+    b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="{by}" r="1"/>' for x in range(60, W - 58, 8)) + "</g>")
+    bd, bb = brief_parts(cfg, by + 36)
+    b.append(f"<defs>{bd}</defs>" + bb)
     return svg_doc(W, H, "".join(b), css_loop, f"{idt['name']} — file {idt.get('file_no','07')}")
 
 
@@ -613,8 +694,32 @@ def render_github(cfg, gh) -> str:
     return svg_doc(W, H, "".join(b), "", "GitHub activity")
 
 
+def seg_doc(w, h, body, title, top=True, bottom=True, css="") -> str:
+    """Card whose top/bottom corners can be square so stacked images read as one block."""
+    r = 14
+    rt, rb = (r if top else 0), (r if bottom else 0)
+    d = (f"M{rt} 0 H{w-rt} " + (f"A{rt} {rt} 0 0 1 {w} {rt} " if rt else "") + f"V{h-rb} "
+         + (f"A{rb} {rb} 0 0 1 {w-rb} {h} " if rb else "") + f"H{rb} "
+         + (f"A{rb} {rb} 0 0 1 0 {h-rb} " if rb else "") + f"V{rt} "
+         + (f"A{rt} {rt} 0 0 1 {rt} 0 " if rt else "") + "Z")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+            f'aria-label="{esc(title)}"><title>{esc(title)}</title><style>{BASE_CSS}{css}</style>'
+            f'<path d="{d}" fill="{BG}" stroke="{EDGE}" stroke-width="1"/>{body}</svg>\n')
+
+
+def render_pin(i: int, n: int, p: dict) -> str:
+    W, H = 1200, 54
+    b = [text(60, 33, f"{i:02d}", "t13 dim"), text(104, 33, p["title"][:62], "t15")]
+    if p.get("medal"):
+        col = {"gold": "#d4af37", "silver": "#c0c0c0"}.get(p["medal"], BRONZE)
+        b.append(f'<circle cx="{W-176}" cy="28" r="5" fill="{col}"/>')
+    b.append(text(W - 60, 33, f"{p.get('votes',0)} UPVOTES", "t11 mid", "end"))
+    b.append(text(W - 28, 33, "↗", "t13 dim", "end"))
+    return seg_doc(W, H, "".join(b), p["title"], top=False, bottom=(i == n))
+
+
 def render_kaggle(cfg, kg) -> str:
-    W, H = 1200, 560
+    W, H = 1200, 456
     h = kg["headline"]
     cur, peak, out_of = kaggle_rank(kg)
     pct = (cur / out_of * 100) if cur and out_of else None
@@ -683,18 +788,10 @@ def render_kaggle(cfg, kg) -> str:
             b.append(text(W - 60, 268, f"+{delta:,} PLACES", "t11", "end", ' style="font-size:10px"'))
 
     # pinned work
-    py = 420
+    py = 424
     b.append(f'<g fill="{FAINT}">' + "".join(f'<circle cx="{x}" cy="{py-26}" r="1"/>' for x in range(60, W - 58, 8)) + "</g>")
     b.append(text(60, py, "PINNED WORK", "t11 dim", extra=' style="font-size:10px"'))
-    for i, p in enumerate(kg.get("pins", [])[:3]):
-        y = py + 30 + i * 30
-        b.append(text(60, y, f"{i+1:02d}", "t13 dim"))
-        b.append(text(104, y, p["title"][:62], "t15"))
-        if p.get("medal"):
-            col = {"gold": "#d4af37", "silver": "#c0c0c0"}.get(p["medal"], BRONZE)
-            b.append(f'<circle cx="{W-176}" cy="{y-5}" r="5" fill="{col}"/>')
-        b.append(text(W - 60, y, f"{p.get('votes',0)} UPVOTES", "t11 mid", "end"))
-    return svg_doc(W, H, "".join(b), "", "Kaggle profile")
+    return seg_doc(W, H, "".join(b), "Kaggle profile", bottom=False)
 
 
 def fingerprint(seed: str, cx, cy, size=124, pitch=9.5):
@@ -785,14 +882,14 @@ def render_toolkit(cfg) -> str:
     return svg_doc(W, H, "".join(b), "", "Toolkit")
 
 
-def render_brief(cfg) -> str:
-    W, H = 1200, 160
+def brief_parts(cfg, y0: int):
+    W = 1200
     lines = cfg["identity"].get("brief", [])
-    b = [text(60, 54, "BRIEF", "t11 dim"), text(W - 60, 54, "TRANSMISSION 01", "t11 dim", "end")]
+    b = [text(60, y0, "BRIEF", "t11 dim"), text(W - 60, y0, "TRANSMISSION 01", "t11 dim", "end")]
     t0, cw = 0.6, 11.4  # start time, approx glyph advance at 19px
     defs = []
     for k, line in enumerate(lines):
-        y = 98 + k * 34
+        y = y0 + 44 + k * 32
         w = len(line) * cw + 6
         dur = max(0.6, len(line) * 0.028)
         cid = f"ty{k}"
@@ -811,7 +908,7 @@ def render_brief(cfg) -> str:
                     if last else f'<set attributeName="opacity" to="0" begin="{t0+dur:.2f}s"/>')
                  + "</rect>")
         t0 += dur + 0.25
-    return svg_doc(W, H, f"<defs>{''.join(defs)}</defs>" + "".join(b), "", " ".join(lines))
+    return "".join(defs), "".join(b)
 
 
 def render_channel(i: int, ch: dict, n: int = 4) -> str:
@@ -874,6 +971,12 @@ def projects_block(cfg, gh) -> str:
     return "\n".join(out)
 
 
+def pins_block(kg) -> str:
+    pins = kg.get("pins", [])[:3]
+    return "<br/>".join(f'<a href="{p["url"]}"><img src="assets/pins/{i:02d}.svg" width="100%" alt="{esc(p["title"])}"/></a>'
+                        for i, p in enumerate(pins, 1))
+
+
 def patch_readme(cfg, gh, kg) -> None:
     readme = ROOT / "README.md"
     if not readme.exists():
@@ -881,6 +984,8 @@ def patch_readme(cfg, gh, kg) -> None:
     s = readme.read_text(encoding="utf-8")
     s = re.sub(r"(<!-- CHANNELS:START -->).*?(<!-- CHANNELS:END -->)",
                lambda m: f"{m.group(1)}\n{channels_block(cfg)}\n{m.group(2)}", s, flags=re.S)
+    s = re.sub(r"(<!-- PINS:START -->).*?(<!-- PINS:END -->)",
+               lambda m: f"{m.group(1)}\n{pins_block(kg)}\n{m.group(2)}", s, flags=re.S)
     readme.write_text(s, encoding="utf-8")
 
 
@@ -891,7 +996,7 @@ def main() -> None:
         fetch_github(cfg)
         fetch_kaggle(cfg)
     gh, kg = load("github.json"), load("kaggle.json")
-    for sub in ("projects", "channels"):
+    for sub in ("pins", "channels"):
         (ASSETS / sub).mkdir(parents=True, exist_ok=True)
         for old in (ASSETS / sub).glob("*.svg"):
             old.unlink()
@@ -900,13 +1005,15 @@ def main() -> None:
         "github.svg": render_github(cfg, gh),
         "kaggle.svg": render_kaggle(cfg, kg),
         "toolkit.svg": render_toolkit(cfg),
-        "brief.svg": render_brief(cfg),
         "footer.svg": render_footer(cfg, gh),
     }
     for n, (label, note) in enumerate([("FIELD RECORD", "GITHUB"), ("KAGGLE", "DATA SCIENCE"),
                                        ("TOOLKIT", "STACK"),
                                        ("CHANNELS", "CONTACT")], 1):
         files[f"section-{n:02d}.svg"] = render_section(n, label, note)
+    pins = kg.get("pins", [])[:3]
+    for i, p in enumerate(pins, 1):
+        files[f"pins/{i:02d}.svg"] = render_pin(i, len(pins), p)
     for i, ch in enumerate(cfg.get("channels", []), 1):
         files[f"channels/{i:02d}.svg"] = render_channel(i, ch, len(cfg["channels"]))
     for name, svg in files.items():

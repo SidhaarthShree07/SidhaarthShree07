@@ -2,12 +2,6 @@
   <img src="assets/header.svg" width="100%" alt="Sidhaarth Shree — file 07"/>
 </p>
 
-<p align="center">
-  <img src="assets/brief.svg" width="100%" alt="I build machine-learning systems that leave the notebook: models, agents and on-device AI that hold up in the real world."/>
-</p>
-
-<br/>
-
 <img src="assets/section-01.svg" width="100%" alt="01 Field record"/>
 
 <p align="center">
@@ -19,7 +13,10 @@
 <img src="assets/section-02.svg" width="100%" alt="02 Kaggle"/>
 
 <p align="center">
-  <a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/kaggle.svg" width="100%" alt="Kaggle: Notebooks Expert, rank and medals"/></a>
+<a href="https://www.kaggle.com/sidhaarthshree"><img src="assets/kaggle.svg" width="100%" alt="Kaggle: Notebooks Expert, rank and medals"/></a><br/>
+<!-- PINS:START -->
+<a href="https://www.kaggle.com/code/sidhaarthshree/autonomous-agent-prediction-a-to-z-guide"><img src="assets/pins/01.svg" width="100%" alt="Autonomous Agent Prediction: A-to-Z Guide"/></a><br/><a href="https://www.kaggle.com/code/sidhaarthshree/the-complete-getting-started-guide"><img src="assets/pins/02.svg" width="100%" alt="The Complete Getting-Started Guide"/></a><br/><a href="https://www.kaggle.com/code/sidhaarthshree/getting-started"><img src="assets/pins/03.svg" width="100%" alt="Getting Started"/></a>
+<!-- PINS:END -->
 </p>
 
 <br/>

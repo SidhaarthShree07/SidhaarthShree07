@@ -24,8 +24,8 @@
     ],
     "motto": "TURNING COMPLEX DATA INTO DEPLOYABLE INTELLIGENCE",
     "brief": [
-      "I build machine-learning systems that leave the notebook:",
-      "models, agents and on-device AI that hold up in the real world."
+      "I build machine-learning systems that survive outside the notebook:",
+      "agents, on-device models and the data pipelines that keep them honest."
     ]
   },
   "projects_from": "github_pinned",

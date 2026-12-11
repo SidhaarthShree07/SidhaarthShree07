@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="54" viewBox="0 0 1200 54" role="img" aria-label="Getting Started"><title>Getting Started</title><style>
+text{font-family:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace;fill:#ecebe6;}
+.dim{fill:#7d7c77} .mid{fill:#b9b8b2} .faint{fill:#3b3b38}
+.t11{font-size:11px;letter-spacing:1.6px} .t13{font-size:13px;letter-spacing:1.8px}
+.t15{font-size:15px;letter-spacing:1.2px} .t18{font-size:18px;letter-spacing:1px}
+.in{animation:in .7s ease-out both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.wave{animation:wave 3.4s ease-in-out infinite both}
+@keyframes wave{0%,100%{opacity:.22}50%{opacity:1}}
+.blink{animation:blink 2.4s steps(1) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><path d="M0 0 H1200 V40 A14 14 0 0 1 1186 54 H14 A14 14 0 0 1 0 40 V0 Z" fill="#0e0e0d" stroke="#232321" stroke-width="1"/><text x="60" y="33" class="t13 dim">03</text><text x="104" y="33" class="t15">Getting Started</text><circle cx="1024" cy="28" r="5" fill="#b08d57"/><text x="1140" y="33" class="t11 mid" text-anchor="end">25 UPVOTES</text><text x="1172" y="33" class="t13 dim" text-anchor="end">↗</text></svg>

@@ -23,7 +23,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow
+      - run: |
+          pip install pillow playwright
+          playwright install --with-deps chromium
       - name: Fetch stats and render cards
         env:
           # Optional: add a classic PAT (scope: read:user) as PROFILE_TOKEN to include private contributions.
