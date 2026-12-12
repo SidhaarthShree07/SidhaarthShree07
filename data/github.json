@@ -1,16 +1,16 @@
 {
  "source": "github graphql",
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "user": "SidhaarthShree07",
  "followers": 8,
  "public_repos": 53,
  "source_repos": 53,
  "stars": 52,
- "contributions_year": 589,
+ "contributions_year": 591,
  "languages": [
   {
    "name": "Python",
-   "weight": 4256135
+   "weight": 4260636
   },
   {
    "name": "HTML",
@@ -1916,14 +1916,19 @@
    "date": "2026-12-11",
    "count": 6,
    "level": 1
+  },
+  {
+   "date": "2026-12-12",
+   "count": 2,
+   "level": 1
   }
  ],
  "repos": {
-  "SidhaarthShree07": {
-   "description": "",
-   "url": "https://github.com/SidhaarthShree07/SidhaarthShree07",
+  "Group-1-DS-and-AI-Lab-Project": {
+   "description": "ContextGuard: a small local language model that finds and repairs wrong cells in tables, with independent rule checks, a review app and a change log. IITM DS & AI Lab project.",
+   "url": "https://github.com/SidhaarthShree07/Group-1-DS-and-AI-Lab-Project",
    "language": "Python",
-   "stars": 0
+   "stars": 1
   },
   "daily-commit-workflow": {
    "description": "",
@@ -1931,11 +1936,11 @@
    "language": "",
    "stars": 1
   },
-  "Group-1-DS-and-AI-Lab-Project": {
-   "description": "ContextGuard: a small local language model that finds and repairs wrong cells in tables, with independent rule checks, a review app and a change log. IITM DS & AI Lab project.",
-   "url": "https://github.com/SidhaarthShree07/Group-1-DS-and-AI-Lab-Project",
+  "SidhaarthShree07": {
+   "description": "",
+   "url": "https://github.com/SidhaarthShree07/SidhaarthShree07",
    "language": "Python",
-   "stars": 1
+   "stars": 0
   },
   "IKSHA": {
    "description": "On-device AI assistant for Android — Gemma 4 running fully locally: voice, vision, live face recognition, and hands-free assistive narration for blind users. GPLv3.",
