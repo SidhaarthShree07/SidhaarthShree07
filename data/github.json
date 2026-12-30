@@ -1,12 +1,12 @@
 {
  "source": "github graphql",
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "user": "SidhaarthShree07",
- "followers": 8,
+ "followers": 9,
  "public_repos": 53,
  "source_repos": 53,
- "stars": 52,
- "contributions_year": 560,
+ "stars": 53,
+ "contributions_year": 563,
  "languages": [
   {
    "name": "Python",
@@ -1899,7 +1899,12 @@
   },
   {
    "date": "2026-12-29",
-   "count": 1,
+   "count": 2,
+   "level": 1
+  },
+  {
+   "date": "2026-12-30",
+   "count": 2,
    "level": 1
   }
  ],
@@ -1962,7 +1967,7 @@
    "description": "NetIntel — Hybrid Telecom Network Selection API | Backend only. Hosted on Azure (Free Tier). Predicts the best mobile network provider for any location in India using a CatBoost ML model + heuristic scoring engine on real tower data. Exposes REST endpoints for direct lat/lon lookup and a Gemini-powered natural language chatbot.",
    "url": "https://github.com/SidhaarthShree07/ML-SIM",
    "language": "Python",
-   "stars": 1
+   "stars": 2
   },
   "NTCS-CALIBRATION-SYSTEM": {
    "description": "An AI-powered traffic enforcement system that turns standard CCTV cameras into calibrated speed detectors using Gemini 3 Flash for spatial reasoning and YOLOv8 for real-time tracking.",
